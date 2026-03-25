@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed elapsed time stuck when task restarted after `stop_task()` https://github.com/Textualize/rich/issues/3705
 - Fixed infinite loop with `cells.split_graphemes` https://github.com/Textualize/rich/pull/4006
 
 ## [14.3.2] - 2026-02-01

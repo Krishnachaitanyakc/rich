@@ -487,6 +487,63 @@ def test_reset() -> None:
     assert not task._progress
 
 
+def test_reset_clears_stop_time() -> None:
+    """Test that reset() clears stop_time so elapsed time resumes after restart."""
+    time = 0.0
+
+    def get_time() -> float:
+        nonlocal time
+        return time
+
+    progress = Progress(get_time=get_time)
+    task_id = progress.add_task("foo", total=100)
+
+    # Advance time and stop task
+    time = 5.0
+    progress.stop_task(task_id)
+    task = progress.tasks[task_id]
+    assert task.stop_time is not None
+    assert task.elapsed == 5.0
+
+    # Reset the task (start=True by default)
+    time = 10.0
+    progress.reset(task_id)
+    assert task.stop_time is None
+    assert task.start_time == 10.0
+
+    # Elapsed should now be live (not frozen)
+    time = 15.0
+    assert task.elapsed == 5.0
+
+
+def test_start_task_clears_stop_time() -> None:
+    """Test that start_task() clears stop_time so elapsed time resumes."""
+    time = 0.0
+
+    def get_time() -> float:
+        nonlocal time
+        return time
+
+    progress = Progress(get_time=get_time)
+    task_id = progress.add_task("foo", total=100)
+
+    # Advance time and stop task
+    time = 5.0
+    progress.stop_task(task_id)
+    task = progress.tasks[task_id]
+    assert task.stop_time is not None
+    assert task.elapsed == 5.0
+
+    # Restart the task
+    time = 10.0
+    progress.start_task(task_id)
+    assert task.stop_time is None
+
+    # Elapsed should now be live and include total time since original start
+    time = 15.0
+    assert task.elapsed == 15.0
+
+
 def test_progress_max_refresh() -> None:
     """Test max_refresh argument."""
     time = 0.0

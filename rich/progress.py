@@ -1056,6 +1056,7 @@ class Task:
         self._progress.clear()
         self.finished_time = None
         self.finished_speed = None
+        self.stop_time = None
 
 
 class Progress(JupyterMixin):
@@ -1398,6 +1399,7 @@ class Progress(JupyterMixin):
             task = self._tasks[task_id]
             if task.start_time is None:
                 task.start_time = self.get_time()
+            task.stop_time = None
 
     def stop_task(self, task_id: TaskID) -> None:
         """Stop a task.
